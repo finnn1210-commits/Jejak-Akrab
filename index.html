@@ -760,6 +760,191 @@ function renderHasil() {
   }
   renderClass();
 }
+function downloadHasilImage(board, subsCount, doneList, notDoneList) {
+  const dpr = 2;
+  const W = 760;
+  const pad = 32;
+  const rowH = 66;
+  const headerH = 112;
+  const boardCardH = 74 + board.length * rowH + 16;
+  const partRows = Math.max(doneList.length, notDoneList.length, 1);
+  const partCardH = 92 + partRows * 24 + 24;
+  const footerH = 44;
+  const H = pad + headerH + 18 + boardCardH + 20 + partCardH + footerH;
+
+  const cv = document.createElement('canvas');
+  cv.width = W * dpr;
+  cv.height = H * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const rr = (x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+
+  // Background
+  ctx.fillStyle = '#FAF7F2';
+  ctx.fillRect(0, 0, W, H);
+
+  // Header
+  ctx.fillStyle = '#2D2A26';
+  ctx.font = '700 28px Georgia, serif';
+  ctx.fillText('Hasil Akhir — Jejak Akrab', pad, pad + 32);
+
+  ctx.fillStyle = '#6F665D';
+  ctx.font = '500 14px system-ui, -apple-system, sans-serif';
+  const dateStr = new Date().toLocaleDateString('id-ID', { dateStyle: 'long' });
+  ctx.fillText(`Peta kedekatan kelas (${subsCount} responden · ${doneList.length}/${STUDENTS.length} sudah mengisi) · ${dateStr}`, pad, pad + 58);
+
+  // Badge legend
+  ctx.fillStyle = '#E6EEE9';
+  rr(pad, pad + 72, 168, 26, 13); ctx.fill();
+  ctx.fillStyle = '#4A6B58';
+  ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+  ctx.fillText(`✓ Sudah mengisi: ${doneList.length}`, pad + 12, pad + 89);
+
+  ctx.fillStyle = '#F8E6DE';
+  rr(pad + 178, pad + 72, 174, 26, 13); ctx.fill();
+  ctx.fillStyle = '#B05A3D';
+  ctx.fillText(`• Belum mengisi: ${notDoneList.length}`, pad + 190, pad + 89);
+
+  // Leaderboard Card
+  let y = pad + headerH + 18;
+  ctx.fillStyle = '#FFFFFF';
+  rr(pad, y, W - pad * 2, boardCardH, 16); ctx.fill();
+  ctx.strokeStyle = '#E6DFD3';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#2D2A26';
+  ctx.font = '700 19px Georgia, serif';
+  ctx.fillText('Papan Peringkat Kelas', pad + 22, y + 34);
+  ctx.fillStyle = '#6F665D';
+  ctx.font = '400 13px system-ui, -apple-system, sans-serif';
+  ctx.fillText('Urut dari rata-rata keakraban tertinggi (skala 1.0 – 5.0)', pad + 22, y + 54);
+
+  let ry = y + 74;
+  board.forEach((r, i) => {
+    if (i > 0) {
+      ctx.strokeStyle = '#EFECE8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad + 22, ry);
+      ctx.lineTo(W - pad - 22, ry);
+      ctx.stroke();
+    }
+
+    // Rank
+    ctx.fillStyle = '#6F665D';
+    ctx.font = '700 14px Georgia, serif';
+    ctx.fillText(`#${i + 1}`, pad + 22, ry + 27);
+
+    // Avatar circle
+    const h = hueOf(r.n);
+    ctx.fillStyle = `hsl(${h} 60% 87%)`;
+    ctx.beginPath();
+    ctx.arc(pad + 74, ry + 22, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `hsl(${h} 35% 26%)`;
+    ctx.font = '700 11px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(initials(r.n), pad + 74, ry + 26);
+    ctx.textAlign = 'left';
+
+    // Name + status badge
+    const nameX = pad + 100;
+    ctx.fillStyle = '#2D2A26';
+    ctx.font = '600 14px system-ui, -apple-system, sans-serif';
+    ctx.fillText(r.n, nameX, ry + 23);
+    const nameW = ctx.measureText(r.n).width;
+
+    if (!r.tookTest) {
+      const bx = nameX + nameW + 8;
+      ctx.fillStyle = '#F8E6DE';
+      rr(bx, ry + 9, 96, 19, 9.5); ctx.fill();
+      ctx.fillStyle = '#B05A3D';
+      ctx.font = '700 10.5px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Belum mengisi', bx + 9, ry + 22);
+    }
+
+    // Score right-aligned
+    ctx.fillStyle = '#2D2A26';
+    ctx.font = '700 15px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(r.avg == null ? '–' : r.avg.toFixed(1), W - pad - 22, ry + 23);
+    ctx.textAlign = 'left';
+
+    // Progress meter
+    const barX = nameX;
+    const barW = W - pad - 22 - barX;
+    ctx.fillStyle = '#EFECE8';
+    rr(barX, ry + 31, barW, 7, 3.5); ctx.fill();
+    if (r.avg != null && r.avg > 0) {
+      ctx.fillStyle = r.avg >= 3.6 ? '#6B8E78' : r.avg >= 2.6 ? '#A8A29E' : '#D97757';
+      rr(barX, ry + 31, Math.max(7, barW * (r.avg / 5)), 7, 3.5); ctx.fill();
+    }
+
+    // Breakdown text
+    ctx.fillStyle = '#6F665D';
+    ctx.font = '400 11.5px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`Sangat ${r.c.b5} · Cukup ${r.c.b4} · Netral ${r.c.b3} · Kurang ${r.c.b2} · Belum ${r.c.b1} · Tidak tahu ${r.c.x}`, barX, ry + 53);
+
+    ry += rowH;
+  });
+
+  // Participation List Card
+  y += boardCardH + 20;
+  ctx.fillStyle = '#FFFFFF';
+  rr(pad, y, W - pad * 2, partCardH, 16); ctx.fill();
+  ctx.strokeStyle = '#E6DFD3';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#2D2A26';
+  ctx.font = '700 19px Georgia, serif';
+  ctx.fillText('Status Partisipasi Kelas', pad + 22, y + 34);
+
+  const colW = (W - pad * 2 - 64) / 2;
+  const col1X = pad + 22;
+  const col2X = pad + 22 + colW + 20;
+
+  ctx.fillStyle = '#4A6B58';
+  ctx.font = '700 13.5px system-ui, -apple-system, sans-serif';
+  ctx.fillText(`Sudah Mengisi (${doneList.length} dari ${STUDENTS.length})`, col1X, y + 62);
+
+  ctx.fillStyle = '#B05A3D';
+  ctx.fillText(`Belum Mengisi (${notDoneList.length} dari ${STUDENTS.length})`, col2X, y + 62);
+
+  ctx.font = '400 12.5px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#2D2A26';
+  (doneList.length ? doneList : ['–']).forEach((n, idx) => {
+    ctx.fillText(`• ${n}`, col1X, y + 86 + idx * 24);
+  });
+  (notDoneList.length ? notDoneList : ['Semua sudah mengisi!']).forEach((n, idx) => {
+    ctx.fillText(`• ${n}`, col2X, y + 86 + idx * 24);
+  });
+
+  // Footer
+  ctx.fillStyle = '#6F665D';
+  ctx.font = '500 12px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Jejak Akrab · Peta Kedekatan Kelas', W / 2, H - 16);
+
+  const link = document.createElement('a');
+  link.download = 'Hasil-Jejak-Akrab.png';
+  link.href = cv.toDataURL('image/png');
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  toast('Gambar hasil berhasil diunduh.');
+}
+
 async function renderClass() {
   const body = $('hasilBody'); body.innerHTML = '<p class="center muted">Memuat…</p>';
   const d = await DB.loadAll(); if (hasilTab !== 'class') return;
@@ -770,21 +955,39 @@ async function renderClass() {
     return;
   }
   const subs = d.subs;
+  const doneSetLocal = new Set(d.done);
+  const doneList = STUDENTS.filter(n => doneSetLocal.has(n));
+  const notDoneList = STUDENTS.filter(n => !doneSetLocal.has(n));
+
   const board = STUDENTS.map(n => {
     const c = { b5: 0, b4: 0, b3: 0, b2: 0, b1: 0, x: 0 }; let sum = 0, cnt = 0;
     subs.forEach(s => { const v = s.answers[n]; if (v == null) return; if (v === 'x') { c.x++; return; } c[bucket(v)]++; sum += +v; cnt++; });
-    return { n, avg: cnt ? sum / cnt : null, cnt, c };
+    return { n, avg: cnt ? sum / cnt : null, cnt, c, tookTest: doneSetLocal.has(n) };
   }).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || a.n.localeCompare(b.n));
+
   const lb = board.map((r, i) => {
     const col = r.avg == null ? 'var(--gray)' : r.avg >= 3.6 ? 'var(--sage)' : r.avg >= 2.6 ? 'var(--gray)' : 'var(--terra)';
-    return `<div class="row"><span class="rank">#${i + 1}</span>${avatar(r.n, 'sm')}<div class="lb"><div class="h"><span class="nm">${esc(r.n)}</span><span class="sc">${r.avg == null ? '–' : r.avg.toFixed(1)}</span></div>
+    const statusTag = r.tookTest ? '' : `<span class="tag" style="${PILL.b1};margin-left:6px;vertical-align:middle">Belum mengisi</span>`;
+    return `<div class="row"><span class="rank">#${i + 1}</span>${avatar(r.n, 'sm')}<div class="lb"><div class="h"><span class="nm">${esc(r.n)}${statusTag}</span><span class="sc">${r.avg == null ? '–' : r.avg.toFixed(1)}</span></div>
       <div class="meter"><i style="width:${r.avg == null ? 0 : r.avg / 5 * 100}%;background:${col}"></i></div>${r.cnt ? stackBar(r.c, r.cnt) : ''}
       <div class="bd">Sangat ${r.c.b5} · Cukup ${r.c.b4} · Netral ${r.c.b3} · Kurang ${r.c.b2} · Belum ${r.c.b1} · Tidak tahu ${r.c.x}</div></div></div>`;
   }).join('');
+
   const resp = subs.map((s, i) => { const c = counts(s.answers), tot = Object.keys(s.answers).length || 1;
     return `<div class="row"><span class="rank">#${i + 1}</span><div class="lb"><div class="h"><b>Responden #${i + 1}</b></div>${stackBar(c, tot)}<div class="bd">Sangat ${c.b5} · Cukup ${c.b4} · Netral ${c.b3} · Kurang ${c.b2} · Belum ${c.b1}</div></div></div>`; }).join('');
-  body.innerHTML = `<div class="card"><h2 style="font-size:1.25rem;margin-bottom:4px">Papan Peringkat Kelas</h2><p class="small muted" style="margin-bottom:8px">Urut dari rata-rata keakraban tertinggi. Berdasarkan ${subs.length} responden.</p><div class="rows">${lb}</div></div>
+
+  const partHtml = `<div class="card"><h2 style="font-size:1.25rem;margin-bottom:4px">Status Partisipasi Kelas</h2><p class="small muted" style="margin-bottom:12px">Daftar teman sekelas yang sudah dan belum mengisi tes (${doneList.length} dari ${STUDENTS.length} sudah mengisi).</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+      <div><div style="font-weight:700;font-size:.9rem;color:var(--sage-ink);margin-bottom:6px">Sudah Mengisi (${doneList.length})</div><div class="rows">${doneList.length ? doneList.map(n => `<div class="row" style="padding:7px 0">${avatar(n, 'sm')}<span class="nm small">${esc(n)}</span></div>`).join('') : '<p class="muted small">Belum ada.</p>'}</div></div>
+      <div><div style="font-weight:700;font-size:.9rem;color:var(--terra-ink);margin-bottom:6px">Belum Mengisi (${notDoneList.length})</div><div class="rows">${notDoneList.length ? notDoneList.map(n => `<div class="row" style="padding:7px 0">${avatar(n, 'sm')}<span class="nm small">${esc(n)}</span></div>`).join('') : '<p class="muted small">Semua teman sudah mengisi!</p>'}</div></div>
+    </div></div>`;
+
+  body.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn" id="btnDlHasil" style="padding:10px 18px;display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Unduh Gambar Hasil</button></div>
+    <div class="card"><h2 style="font-size:1.25rem;margin-bottom:4px">Papan Peringkat Kelas</h2><p class="small muted" style="margin-bottom:8px">Urut dari rata-rata keakraban tertinggi. Berdasarkan ${subs.length} responden.</p><div class="rows">${lb}</div></div>
+    ${partHtml}
     <div class="card"><h2 style="font-size:1.25rem;margin-bottom:4px">Daftar Jawaban Masuk</h2><p class="small muted" style="margin-bottom:8px">Semua responden anonim bagi teman sekelas.</p><div class="rows">${resp || '<p class="muted small">Belum ada jawaban masuk.</p>'}</div></div>`;
+
+  $('btnDlHasil').addEventListener('click', () => downloadHasilImage(board, subs.length, doneList, notDoneList));
 }
 
 /* ============ PENGATURAN ============ */
