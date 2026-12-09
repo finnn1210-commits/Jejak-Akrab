@@ -820,7 +820,7 @@ function renderHasil() {
   }
   renderClass();
 }
-function downloadHasilImage(board, subsCount, doneList, notDoneList) {
+function downloadHasilImage(board, subsCount, doneList, notDoneList, pods) {
   const dpr = 2;
   const W = 760;
   const pad = 32;
@@ -830,7 +830,11 @@ function downloadHasilImage(board, subsCount, doneList, notDoneList) {
   const partRows = Math.max(doneList.length, notDoneList.length, 1);
   const partCardH = 92 + partRows * 24 + 24;
   const footerH = 44;
-  const H = pad + headerH + 18 + boardCardH + 20 + partCardH + footerH;
+  /* Podium kompak: grid 2 kolom, kotak ganjil terakhir di tengah. */
+  const hasPods = !!(pods && pods.length);
+  const podBoxH = 122, podGap = 14, podRows = hasPods ? Math.ceil(pods.length / 2) : 0;
+  const podCardH = hasPods ? 70 + podRows * podBoxH + (podRows - 1) * podGap + 20 : 0;
+  const H = pad + headerH + 18 + boardCardH + 20 + (hasPods ? podCardH + 20 : 0) + partCardH + footerH;
 
   const cv = document.createElement('canvas');
   cv.width = W * dpr;
@@ -958,8 +962,105 @@ function downloadHasilImage(board, subsCount, doneList, notDoneList) {
     ry += rowH;
   });
 
-  // Participation List Card
   y += boardCardH + 20;
+
+  // Podium Kategori Terbanyak (selalu lengkap, tidak bergantung pada tombol reveal di layar)
+  if (hasPods) {
+    ctx.fillStyle = '#FFFFFF';
+    rr(pad, y, W - pad * 2, podCardH, 16); ctx.fill();
+    ctx.strokeStyle = '#E6DFD3';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#2D2A26';
+    ctx.font = '700 19px Georgia, serif';
+    ctx.fillText('Podium Kategori Terbanyak', pad + 22, y + 34);
+    ctx.fillStyle = '#6F665D';
+    ctx.font = '400 13px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Top 3 penerima terbanyak tiap kategori. Jika seri, urut abjad.', pad + 22, y + 54);
+
+    const SANS = 'system-ui, -apple-system, sans-serif';
+    const MEDAL = {
+      1: { g: ['#FBEFA8', '#C99A22'], num: '#6B4D08', pill: '#FBF1C4' },
+      2: { g: ['#F3F4F6', '#A3A9B2'], num: '#464B53', pill: '#ECEEF1' },
+      3: { g: ['#F2C9A0', '#B1672B'], num: '#5E3410', pill: '#F6DDC5' }
+    };
+    const PH = { 1: 32, 2: 23, 3: 16 };
+    const fit = (s, maxW) => {
+      if (ctx.measureText(s).width <= maxW) return s;
+      const w = s.split(' ');
+      for (let k = w.length - 1; k >= 1; k--) { const t = w.slice(0, k).join(' '); if (ctx.measureText(t).width <= maxW) return t; }
+      let t = w[0]; while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      return t + '…';
+    };
+    const gx = pad + 22, innerW = W - pad * 2 - 44, boxW = (innerW - podGap) / 2;
+    pods.forEach((p, i) => {
+      const alone = i === pods.length - 1 && pods.length % 2 === 1;
+      const bx = alone ? gx + (innerW - boxW) / 2 : gx + (i % 2) * (boxW + podGap);
+      const by = y + 70 + Math.floor(i / 2) * (podBoxH + podGap);
+
+      ctx.fillStyle = '#FAF7F2';
+      rr(bx, by, boxW, podBoxH, 12); ctx.fill();
+      ctx.strokeStyle = '#E6DFD3'; ctx.lineWidth = 1; ctx.stroke();
+
+      ctx.fillStyle = '#2D2A26';
+      ctx.font = `700 11.5px ${SANS}`;
+      ctx.fillText(p.label, bx + 12, by + 19);
+      ctx.fillStyle = '#6F665D';
+      ctx.font = `400 10px ${SANS}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${p.total} suara`, bx + boxW - 12, by + 19);
+      ctx.textAlign = 'left';
+
+      const cx0 = bx + 12, colGap = 6, colW = (boxW - 24 - colGap * 2) / 3, base = by + podBoxH - 10;
+      ctx.fillStyle = '#E6DFD3';
+      rr(cx0, base, boxW - 24, 3, 1.5); ctx.fill();
+
+      [2, 1, 3].forEach((rank, idx) => {
+        const px = cx0 + idx * (colW + colGap), cx = px + colW / 2, h = PH[rank], top = base - h, m = MEDAL[rank], r = p.top[rank - 1];
+
+        if (r) {
+          const gr = ctx.createLinearGradient(0, top, 0, base);
+          gr.addColorStop(0, m.g[0]); gr.addColorStop(1, m.g[1]);
+          ctx.fillStyle = gr;
+        } else ctx.fillStyle = '#EFECE8';
+        rr(px, top, colW, h, 4); ctx.fill();
+
+        ctx.fillStyle = r ? m.num : '#A8A29E';
+        ctx.font = '700 13px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(rank), cx, top + h / 2 + 4.5);
+
+        if (r) {
+          const hue = hueOf(r.n);
+          ctx.fillStyle = `hsl(${hue} 60% 87%)`;
+          ctx.beginPath(); ctx.arc(cx, top - 39, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `hsl(${hue} 35% 26%)`;
+          ctx.font = `700 8px ${SANS}`;
+          ctx.fillText(initials(r.n), cx, top - 36);
+
+          ctx.fillStyle = '#2D2A26';
+          ctx.font = `600 10px ${SANS}`;
+          ctx.fillText(fit(r.n, colW - 4), cx, top - 20);
+
+          ctx.font = `700 10px ${SANS}`;
+          const label = `${r.cnt}x`, pw = ctx.measureText(label).width + 12;
+          ctx.fillStyle = m.pill;
+          rr(cx - pw / 2, top - 15, pw, 13, 6.5); ctx.fill();
+          ctx.fillStyle = m.num;
+          ctx.fillText(label, cx, top - 5);
+        } else {
+          ctx.fillStyle = '#A8A29E';
+          ctx.font = `600 11px ${SANS}`;
+          ctx.fillText('–', cx, top - 8);
+        }
+        ctx.textAlign = 'left';
+      });
+    });
+    y += podCardH + 20;
+  }
+
+  // Participation List Card
   ctx.fillStyle = '#FFFFFF';
   rr(pad, y, W - pad * 2, partCardH, 16); ctx.fill();
   ctx.strokeStyle = '#E6DFD3';
@@ -1064,12 +1165,22 @@ async function renderClass() {
     ${podiumHtml}
     <div class="card"><h2 style="font-size:1.25rem;margin-bottom:4px">Daftar Jawaban Masuk</h2><p class="small muted" style="margin-bottom:8px">Semua responden anonim bagi teman sekelas.</p><div class="rows">${resp || '<p class="muted small">Belum ada jawaban masuk.</p>'}</div></div>`;
 
-  $('btnDlHasil').addEventListener('click', () => downloadHasilImage(board, subs.length, doneList, notDoneList));
+  $('btnDlHasil').addEventListener('click', () => downloadHasilImage(board, subs.length, doneList, notDoneList, computePodiums(subs)));
   body.querySelectorAll('.pdm-btn').forEach(b => b.addEventListener('click', () => { if (!podiumAllBusy) revealPodium(b.closest('.pdm')); }));
   $('btnPdmAll').addEventListener('click', () => revealAllPodiums());
 }
 
 /* ============ PODIUM: reveal 3 → 2 → 1 ============ */
+/* Data Top 3 per kategori untuk gambar unduhan (logika sama dengan podium di layar: hitungan terbanyak, seri diurut abjad). */
+const PODIUM_CATS = [['b5', 'Sangat Akrab', v => v === 5], ['b4', 'Cukup Akrab', v => v === 4], ['b3', 'Netral', v => v === 3], ['b25', 'Biasa saja', v => v === 2.5],
+  ['b2', 'Kurang Akrab', v => v === 2], ['b1', 'Belum Kenal Dekat', v => v === 1], ['x', 'Tidak tahu', v => v === 'x']];
+function computePodiums(subs) {
+  return PODIUM_CATS.map(([k, label, fn]) => {
+    const rows = STUDENTS.map(n => ({ n, cnt: subs.reduce((a, s) => a + (s.answers[n] != null && fn(s.answers[n]) ? 1 : 0), 0) }))
+      .sort((a, b) => b.cnt - a.cnt || a.n.localeCompare(b.n));
+    return { k, label, total: rows.reduce((a, r) => a + r.cnt, 0), top: rows.slice(0, 3).filter(r => r.cnt > 0) };
+  });
+}
 let podiumAllBusy = false;
 const pdmWait = ms => new Promise(r => setTimeout(r, ms));
 async function revealPodium(el) {
