@@ -1,0 +1,863 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Jejak Akrab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: satu kolom sempit di tengah, seperti halaman jurnal. Palet dan font mengikuti brief "Warm Paper & Cozy Journal". */
+:root{
+  --bg:#FAF7F2; --card:#FFFFFF; --line:#E6DFD3; --ink:#2D2A26; --muted:#6F665D;
+  --sage:#6B8E78; --sage-ink:#4A6B58; --sage-t:#E6EEE9;
+  --terra:#D97757; --terra-ink:#B05A3D; --terra-t:#F8E6DE;
+  --gray:#A8A29E; --gray-ink:#6F665D; --gray-t:#EFECE8;
+  --shadow:0 1px 2px rgba(45,42,38,.05),0 8px 24px rgba(45,42,38,.06);
+  --f-title:'Lora',Georgia,'Times New Roman',serif;
+  --f-ui:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-title);font-weight:600;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sage);outline-offset:2px;border-radius:8px}
+.screen{min-height:100vh;min-height:100dvh;overflow-x:clip;display:flex;flex-direction:column;align-items:center;padding-block:76px 48px}
+.wrap{width:100%;max-width:560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+
+/* gear */
+.gear{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.85);color:var(--muted);
+  display:grid;place-items:center;backdrop-filter:blur(6px);transition:transform .4s,color .2s}
+.brand{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(12px,env(safe-area-inset-left,0px));height:44px;padding:0 6px;border:0;background:none;font-family:var(--f-title);font-weight:600;font-size:1.05rem;color:var(--muted);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.opt:disabled{opacity:.6;cursor:not-allowed}.opt:disabled:hover{background:none}.opt .nm2{flex:1;min-width:0}
+.gear:hover{color:var(--ink);transform:rotate(60deg)}
+.gear svg{width:22px;height:22px}
+
+/* cards, buttons, inputs */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);min-width:0}
+.btn{border:0;border-radius:999px;padding:13px 24px;font-weight:600;background:var(--sage-ink);color:#fff;transition:transform .15s,background .2s,opacity .2s}
+.btn:hover:not(:disabled){transform:translateY(-1px);background:#3E5C4B}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover:not(:disabled){background:var(--gray-t)}
+.btn.terra{background:var(--terra-ink)}
+.btn.block{width:100%}
+.link{background:none;border:0;padding:4px;color:var(--sage-ink);text-decoration:underline;text-underline-offset:3px;font-size:.875rem}
+label.lbl{display:block;font-weight:600;font-size:.875rem;margin-bottom:6px}
+.input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;background:#fff;color:var(--ink)}
+.input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-t)}
+.err{color:var(--terra-ink);font-size:.875rem;min-height:1.3em}
+
+/* brand + welcome */
+.mark{width:64px;height:64px;margin-inline:auto}
+.hello{font-size:clamp(1.6rem,6vw,2.1rem)}
+.combo{position:relative}
+.list{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);max-height:240px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px}
+.opt:hover,.opt[aria-selected="true"]{background:var(--sage-t)}
+.avatar{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.avatar.lg{width:88px;height:88px;font-size:1.9rem;font-family:var(--f-title)}
+.avatar.sm{width:32px;height:32px;font-size:.75rem}
+
+/* modals */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(45,42,38,.45);display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:fade .2s}
+.ov.top{z-index:70}
+.modal{width:100%;max-width:480px;max-height:min(88vh,720px);background:var(--card);border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(45,42,38,.25);display:flex;flex-direction:column;min-height:0;animation:rise .25s}
+.modal>header{padding:20px 22px 8px}
+.modal .body{padding:6px 22px 16px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px}
+.modal>footer{padding:14px 22px 20px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line)}
+.modal.sm{max-width:360px;text-align:center}
+.modal.sm .body{align-items:center;padding-top:22px}
+.modal.sm footer{justify-content:center;border:0}
+.hint{font-size:.8rem;color:var(--muted);text-align:right;width:100%}
+.big{font-family:var(--f-title);font-size:1.8rem}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.98)}}
+
+/* choice buttons in consent */
+.choice{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.choice p{font-size:.875rem;color:var(--muted)}
+
+/* main menu */
+.menu{display:flex;flex-direction:column;gap:12px}
+.mi{display:flex;align-items:center;gap:16px;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;transition:transform .15s,border-color .2s,box-shadow .2s}
+.mi:hover{transform:translateY(-2px);border-color:var(--sage);box-shadow:var(--shadow)}
+.mi .ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center}
+.mi b{display:block;font-family:var(--f-title);font-size:1.15rem;font-weight:600}
+.mi span.s{font-size:.875rem;color:var(--muted)}
+.mi.primary{border-color:var(--sage);background:var(--sage-t)}
+
+/* test */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--sage);border-radius:99px;transition:width .4s}
+.tcard{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 18px 24px;text-align:center}
+.tcard h2{font-size:1.5rem}
+.q{font-size:1.05rem;max-width:30ch;margin-inline:auto}
+.scale{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2.5vw,14px);margin:26px 0 8px;width:100%}
+.dwrap{position:relative;display:grid;place-items:center}
+.dot{--s:46px;width:var(--s);height:var(--s);border-radius:50%;border:3px solid var(--c);background:#fff;display:grid;place-items:center;color:#fff;transition:transform .15s,background .2s,box-shadow .2s;padding:0}
+.dot.l{--s:clamp(54px,17vw,72px)}.dot.m{--s:clamp(40px,12vw,52px)}.dot.s{--s:clamp(34px,10.5vw,44px)}
+.dot:hover{background:color-mix(in srgb,var(--c) 14%,#fff);transform:scale(1.07)}
+.dot.on{background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent)}
+.dot svg{width:55%;height:55%;opacity:0;transition:opacity .2s}
+.dot.on svg{opacity:1}
+.c5,.c4{--c:var(--sage)}.c3{--c:var(--gray)}.c2,.c1{--c:var(--terra)}
+.ends{display:flex;justify-content:space-between;width:100%;font-size:.8rem;font-weight:600}
+.ends .a{color:var(--sage-ink)}.ends .b{color:var(--terra-ink)}
+.chosen{min-height:1.6em;font-weight:600;font-size:.95rem}
+.pop{position:absolute;z-index:6;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:2px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(45,42,38,.18);animation:rise .18s;min-width:150px}
+.pop::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.pop button{border:0;background:none;padding:9px 16px;border-radius:14px;font-weight:600;font-size:.9rem;white-space:nowrap}
+.pop button:hover,.pop button.on{background:var(--gray-t)}
+.nav{display:flex;gap:10px;justify-content:space-between}
+
+/* results */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile b{font-family:var(--f-title);font-size:1.9rem;line-height:1}
+.tile span{font-size:.8rem;font-weight:600}
+.t5{background:var(--sage-t);color:var(--sage-ink)}.t4{background:#EEF3F0;color:var(--sage-ink)}
+.t3{background:var(--gray-t);color:var(--gray-ink)}.t2{background:#FBEFE9;color:var(--terra-ink)}.t1{background:var(--terra-t);color:var(--terra-ink)}
+.tabs{display:flex;gap:6px;padding:5px;background:var(--gray-t);border-radius:999px}
+.tabs button{flex:1;border:0;background:none;border-radius:999px;padding:10px 8px;font-weight:600;font-size:.875rem;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(45,42,38,.12)}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.row:last-child{border:0}
+.row .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+.pill{flex:none;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:99px}
+.rank{flex:none;width:2.4em;font-family:var(--f-title);font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.lb{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.lb .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lb .sc{font-weight:700;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:99px;background:var(--gray-t);overflow:hidden}
+.meter>i{display:block;height:100%;border-radius:99px}
+.stack{display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--gray-t)}
+.stack>i{display:block;height:100%}
+.bd{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.lockwrap{position:relative;overflow:hidden;border-radius:16px;min-height:340px}
+.lockwrap .ghost{filter:blur(7px);opacity:.55;pointer-events:none;user-select:none;padding:10px}
+.lockwrap .cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:rgba(45,42,38,.82);color:#fff}
+.lockwrap .cover h3{color:#fff}
+.sk{height:44px;border-radius:12px;background:var(--line);margin-bottom:10px}
+
+/* admin */
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.tg{position:relative;flex:none;width:52px;height:30px;border-radius:99px;border:0;background:var(--gray);transition:background .2s;padding:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg[aria-checked="true"]{background:var(--sage-ink)}
+.tg[aria-checked="true"]::after{transform:translateX(22px)}
+input[type=range]{width:100%;accent-color:var(--sage-ink)}
+.status{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px;border-radius:16px;border:2px solid var(--terra);background:var(--terra-t)}
+.status.open{border-color:var(--sage);background:var(--sage-t)}
+.status h3{font-size:1.2rem}
+.sub{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.sub summary{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;list-style:none;flex-wrap:wrap}
+.sub summary::-webkit-details-marker{display:none}
+.sub .det{padding:4px 14px 14px;border-top:1px solid var(--line)}
+.tag{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px}
+.toast{position:fixed;z-index:80;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:.875rem;max-width:90vw;animation:rise .2s}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<button class="brand" id="brand" aria-label="Jejak Akrab">Jejak Akrab</button>
+<button class="gear" id="gear" aria-label="Pengaturan" title="Pengaturan">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+</button>
+
+<!-- WELCOME -->
+<main class="screen" id="s-welcome" hidden>
+  <div class="wrap">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="18" cy="40" r="12" fill="#6B8E78"/><circle cx="46" cy="24" r="12" fill="#D97757"/><circle cx="32" cy="32" r="3" fill="#2D2A26"/><circle cx="26" cy="37" r="1.8" fill="#2D2A26"/><circle cx="38" cy="27" r="1.8" fill="#2D2A26"/></svg>
+    <div class="center"><h1 class="hello">Halo, selamat datang di Jejak Akrab</h1>
+      <p class="muted" style="margin-top:8px">Peta kecil tentang seberapa dekat kita satu kelas.</p></div>
+    <form class="card" id="welcomeForm" autocomplete="off" style="display:flex;flex-direction:column;gap:16px">
+      <div><label class="lbl" for="codeIn">Kode kelas</label>
+        <input class="input" id="codeIn" placeholder="Masukkan kode kelas..." maxlength="16" autocapitalize="characters" spellcheck="false"></div>
+      <div><label class="lbl" for="nameIn">Namamu</label>
+        <div class="combo">
+          <input class="input" id="nameIn" placeholder="Cari namamu di daftar kelas" role="combobox" aria-expanded="false" aria-controls="nameList" aria-autocomplete="list">
+          <div class="list" id="nameList" role="listbox" hidden></div>
+        </div></div>
+      <div class="err" id="welcomeErr" role="alert"></div>
+      <button class="btn block" type="submit">Mulai</button>
+    </form>
+  </div>
+</main>
+
+<!-- MAIN MENU -->
+<main class="screen" id="s-main" hidden>
+  <div class="wrap">
+    <div class="center"><h1 class="hello" id="mainHello">Halo!</h1>
+      <p class="muted" style="margin-top:6px">Mau mulai dari mana?</p></div>
+    <nav class="menu" aria-label="Menu utama">
+      <button class="mi primary" id="miTest"><span class="ic" style="background:var(--sage);color:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span><span><b>Lakukan Tes</b><span class="s" id="miTestSub">33 teman, satu pertanyaan untuk tiap orang</span></span></button>
+      <button class="mi" id="miSet"><span class="ic" style="background:var(--gray-t);color:var(--gray-ink)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span><b>Pengaturan</b><span class="s">Musik latar, efek suara, auto-lanjut</span></span></button>
+      <button class="mi" id="miGoal"><span class="ic" style="background:var(--terra-t);color:var(--terra-ink)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></span><span><b>Tujuan</b><span class="s">Kenapa Jejak Akrab dibuat</span></span></button>
+    </nav>
+    <div class="center small" style="display:flex;flex-direction:column;gap:4px;align-items:center">
+      <button class="link" id="lnkResult" hidden>Lihat hasilku</button>
+      <button class="link" id="lnkWho" style="color:var(--muted)">Bukan kamu? Ganti nama</button>
+    </div>
+  </div>
+</main>
+
+<!-- TEST -->
+<main class="screen" id="s-test" hidden>
+  <div class="wrap">
+    <div class="top"><b id="tCount">Teman 1 dari 33</b><span class="muted small" id="tPct">0%</span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="33" id="tBar"><i></i></div>
+    <section class="card tcard" aria-live="polite">
+      <div class="avatar lg" id="tAv"></div>
+      <h2 id="tName"></h2>
+      <p class="q" id="tQ"></p>
+      <div class="scale" id="scale" role="radiogroup" aria-label="Skala keakraban"></div>
+      <div class="ends"><span class="a">Sangat Akrab</span><span class="b">Belum Kenal Dekat</span></div>
+      <div class="chosen" id="tChosen"></div>
+    </section>
+    <div class="nav">
+      <button class="btn ghost" id="tPrev">Kembali</button>
+      <button class="btn" id="tNext">Lanjut</button>
+    </div>
+    <p class="center muted small">Jawabanmu tersimpan otomatis di perangkat ini.</p>
+  </div>
+</main>
+
+<!-- SUMMARY -->
+<main class="screen" id="s-summary" hidden>
+  <div class="wrap">
+    <div class="center"><h1 class="hello">Ringkasan tesmu</h1>
+      <p class="muted" style="margin-top:6px" id="sumSub"></p></div>
+    <div class="card"><div class="tiles" id="sumTiles"></div></div>
+    <button class="btn block" id="sumMore">Lebih Lanjut</button>
+    <button class="btn ghost block" id="sumHome">Kembali ke menu</button>
+  </div>
+</main>
+
+<!-- HASIL -->
+<main class="screen" id="s-hasil" hidden>
+  <div class="wrap">
+    <div class="top"><h1 style="font-size:1.6rem">Hasil</h1><button class="btn ghost" id="hasilHome" style="padding:9px 18px">Menu</button></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabMine" aria-selected="true">Hasil Saya (Detail)</button>
+      <button role="tab" id="tabClass" aria-selected="false">Hasil Kelas &amp; Responden Lain</button>
+    </div>
+    <div id="hasilBody"></div>
+  </div>
+</main>
+
+<!-- ADMIN -->
+<main class="screen" id="s-admin" hidden>
+  <div class="wrap" style="max-width:720px" id="adminWrap"></div>
+</main>
+
+<!-- MODAL: tujuan -->
+<div class="ov" id="m-purpose" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="purT">
+  <header><h2 id="purT">Tentang Jejak Akrab</h2></header>
+  <div class="body" id="purBody" style="max-height:min(46vh,340px)" tabindex="0">
+    <p><b>Jejak Akrab</b> adalah peta kecil tentang seberapa dekat kita satu sama lain di kelas ini. Tiap orang menilai teman sekelasnya satu per satu, lalu semua jawaban digabung menjadi gambaran bersama.</p>
+    <p><b>Tujuannya ramah dan membangun.</b> Kita ingin tahu siapa saja yang sudah akrab, siapa yang masih jarang ngobrol, dan di mana kita bisa saling menyapa lebih sering. Dari peta ini, kelas bisa merancang kegiatan yang mempertemukan teman-teman yang belum sempat dekat.</p>
+    <p><b>Ini bukan alat penghakiman atau perundungan.</b> Angka di sini hanya menunjukkan kedekatan saat ini, bukan nilai seseorang. "Belum Kenal Dekat" artinya belum sempat berinteraksi banyak, bukan berarti tidak disukai. Tolong jangan pernah dipakai untuk mengejek, membandingkan, atau menyudutkan siapa pun.</p>
+    <p><b>Cara kerjanya.</b> Kamu akan melihat 33 teman satu per satu. Untuk tiap teman ada satu pertanyaan dengan lima lingkaran: dari besar hijau (sangat akrab) sampai besar jingga (belum kenal dekat). Pilih yang paling sesuai dengan perasaanmu.</p>
+    <p><b>Privasi kamu yang pegang.</b> Sebelum tes dimulai, kamu memilih sendiri: menjawab secara anonim, atau mengizinkan pembuat aplikasi melihat namamu dan lama pengerjaanmu. Teman sekelas lain tidak pernah melihat identitasmu dalam kondisi apa pun.</p>
+    <p><b>Hasil kelas terkunci.</b> Setelah selesai, kamu bisa melihat hasilmu sendiri. Hasil kelas dan jawaban responden lain tetap terkunci sampai pembuat aplikasi membukanya.</p>
+    <p><b>Satu permintaan.</b> Tidak ada paksaan. Jawablah sejujur dan sebaik hatimu. Jawaban yang jujur membuat peta ini berguna untuk kita semua.</p>
+    <p>Terima kasih sudah ikut membangun kelas yang lebih hangat.</p>
+  </div>
+  <footer><span class="hint" id="purHint"></span><button class="btn" id="purClose">Tutup / Lanjut</button></footer>
+</div></div>
+
+<!-- MODAL: yakin -->
+<div class="ov top" id="m-yakin" hidden><div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="yakT">
+  <div class="body"><h2 class="big" id="yakT">Yakin?</h2><p class="muted">Kamu sudah paham tujuan Jejak Akrab?</p></div>
+  <footer><button class="btn ghost" id="yakNo">Baca lagi</button><button class="btn" id="yakYes">YES</button></footer>
+</div></div>
+
+<!-- MODAL: ok -->
+<div class="ov top" id="m-ok" hidden><div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="okT">
+  <div class="body"><div class="big" aria-hidden="true">🌿</div><h2 class="big" id="okT">Ok!</h2><p class="muted">Senang kamu di sini. Yuk lanjut.</p></div>
+  <footer><button class="btn" id="okGo">Ke menu utama</button></footer>
+</div></div>
+
+<!-- MODAL: persetujuan privasi -->
+<div class="ov" id="m-consent" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="conT">
+  <header><h2 id="conT" style="font-size:1.25rem">Tidak memaksa. Tolong pilih sesuai isi hati :)</h2></header>
+  <div class="body">
+    <div class="choice"><button class="btn block" id="cAnon" disabled>Anonim / Rahasia</button>
+      <p>Identitasmu disembunyikan sepenuhnya. Jawabanmu hanya digabung ke statistik kelas dan muncul sebagai 'Responden #X' tanpa nama, bahkan pembuat aplikasi tidak tahu ini milikmu.</p></div>
+    <div class="choice"><button class="btn block" id="cNamed" disabled>Boleh Dilihat Pembuat</button>
+      <p>Namamu dan durasi pengerjaanmu dapat dilihat secara pribadi oleh pembuat aplikasi untuk memahami dinamika kelas. Bagi teman sekelas lainnya, identitasmu tetap disembunyikan.</p></div>
+  </div>
+  <footer><button class="btn ghost" id="cCancel">Batal</button></footer>
+</div></div>
+
+<!-- MODAL: pengaturan -->
+<div class="ov top" id="m-set" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <header><h2 id="setT">Pengaturan</h2></header>
+  <div class="body">
+    <div><label class="lbl" for="vol">Volume Musik Latar</label>
+      <input type="range" id="vol" min="0" max="100" step="1"></div>
+    <div class="sw"><span><b>Musik latar</b><br><span class="muted small">Matikan untuk membisukan musik</span></span><button class="tg" id="tgMusic" role="switch" aria-checked="true" aria-label="Musik latar"></button></div>
+    <div class="sw"><span><b>Efek Suara</b><br><span class="muted small">Bunyi klik dan pop yang lembut</span></span><button class="tg" id="tgSfx" role="switch" aria-checked="true" aria-label="Efek suara"></button></div>
+    <div class="sw"><span><b>Auto-Lanjut Kartu</b><br><span class="muted small">Pindah ke teman berikutnya setelah memilih</span></span><button class="tg" id="tgAuto" role="switch" aria-checked="true" aria-label="Auto-lanjut kartu"></button></div>
+    <div style="border-top:1px solid var(--line);padding-top:12px">
+      <button class="link" id="resetBtn" style="color:var(--terra-ink)">Hapus data di perangkat ini</button>
+      <p class="small muted" id="resetNote" hidden>Ini menghapus profilmu, jawaban yang belum dikirim, dan penanda bahwa kamu sudah mengisi di perangkat ini. Jawaban yang sudah terkirim tidak ikut terhapus.</p>
+    </div>
+  </div>
+  <footer><button class="btn" id="setClose">Selesai</button></footer>
+</div></div>
+
+<!-- MODAL: terima kasih -->
+<div class="ov top" id="m-thanks" hidden><div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="thkT">
+  <div class="body"><div class="big" aria-hidden="true">🎉</div><h2 class="big" id="thkT" style="font-size:1.5rem">Makasih sudah meluangkan waktunya :)</h2></div>
+  <footer><button class="btn" id="thkGo">Lihat ringkasan</button></footer>
+</div></div>
+
+<canvas id="confetti" hidden></canvas>
+<div id="toastBox"></div>
+<script>
+/* ============ KONFIGURASI ============
+ Supabase (opsional). Isi URL dan anon key untuk berbagi data antar perangkat.
+ SQL yang dibutuhkan:
+   create table jejak_submissions (id text primary key, at timestamptz default now(), mode text, name text, dur int, answers jsonb);
+   create table jejak_settings (id int primary key, is_public boolean default false);
+   insert into jejak_settings values (1,false);
+   create table jejak_done (name text primary key);
+   -- aktifkan RLS lalu beri policy select/insert untuk anon; update settings dan delete submissions sebaiknya lewat service role.
+ Tanpa isian ini, semua data disimpan di localStorage browser ini saja.
+ Catatan: preview artifact memblokir permintaan jaringan ke luar, jadi koneksi Supabase baru berfungsi saat file ini dihosting sendiri. */
+const CONFIG = { url: 'https://ytzrynxvgaymmsiumqlk.supabase.co', key: 'sb_publishable_FNoWp9cKGlXa56VfRY_XsA_CSTvT0fX', pin: '1226', code: 'KELASXPH' };
+
+const STUDENTS = [
+  "Achmad Yusuf Rizqy Ramadhan","Ahmad Fajri","Ahmad Prasetyo","Alfin Saputra","Alia","Alvin Hadinata",
+  "Andika Saputra","Ariya Saputra","Arum Tri Lestari","Aura Fitta Az-Zahra","Ayu Nafisah Tari","Ayudyah Ramahdhani",
+  "Crazya Sabrina","Devian Juliano","Fahreza Rahayu","Fajar Muharram","Hafidh Pratama","Jasmine Zahra",
+  "Muhammad Irfan Tri Putra","Muhammad Pasya Alghifahri","Muhammad Rehan","Naila Putri Cinta","Niken Oktavia Sari",
+  "Nur Izzati","Olan Luisa Hia","Putri Ramadhani","Putri Zahara","Rachmad Fauzan","Rasya Adinata","Rendyansyah",
+  "RM. Fajri Aditya","Sarah Putri Amanda","Ulhaq Moqhaddam Saad","Zafirah Putri Kinanti"
+];
+
+/* ============ UTIL ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const hueOf = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const initials = n => n.replace(/[^\p{L}\s-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const avatar = (n, cls = '') => { const h = hueOf(n); return `<span class="avatar ${cls}" style="background:hsl(${h} 60% 87%);color:hsl(${h} 35% 26%)" aria-hidden="true">${esc(initials(n))}</span>`; };
+const fmtDur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), d = s % 60;
+  return [h && h + ' jam', (m || h) && m + ' menit', d + ' detik'].filter(Boolean).join(' '); };
+const LABEL = { 5:'Sangat Akrab', 4:'Cukup Akrab', 3:'Netral', 2.5:'Biasa saja', x:'Tidak tahu', 2:'Kurang Akrab', 1:'Belum Kenal Dekat' };
+const bucket = v => v === 5 ? 'b5' : v === 4 ? 'b4' : v === 2 ? 'b2' : v === 1 ? 'b1' : 'b3';
+const PILL = { b5:'background:var(--sage-t);color:var(--sage-ink)', b4:'background:#EEF3F0;color:var(--sage-ink)', b3:'background:var(--gray-t);color:var(--gray-ink)', b2:'background:#FBEFE9;color:var(--terra-ink)', b1:'background:var(--terra-t);color:var(--terra-ink)' };
+const SEG = { b5:'var(--sage-ink)', b4:'var(--sage)', b3:'var(--gray)', b2:'#E8A58D', b1:'var(--terra)' };
+const num = v => (v === 'x' || v == null) ? null : +v;
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $('toastBox').append(t); setTimeout(() => t.remove(), 2600); }
+function countdown(n, tick, done) {
+  tick(n); const id = setInterval(() => { n--; tick(n); if (n <= 0) { clearInterval(id); done(); } }, 1000);
+  return () => clearInterval(id);
+}
+
+/* ============ PENYIMPANAN: Supabase + localStorage ============ */
+const useSb = () => !!(CONFIG.url && CONFIG.key);
+async function sb(path, opts = {}) {
+  const r = await fetch(CONFIG.url.replace(/\/$/, '') + '/rest/v1/' + path, { ...opts,
+    headers: { apikey: CONFIG.key, Authorization: 'Bearer ' + CONFIG.key, 'Content-Type': 'application/json', Prefer: 'return=minimal', ...(opts.headers || {}) } });
+  if (!r.ok) throw new Error('sb ' + r.status);
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+const DB = {
+  async loadAll() {
+    let subs = LS.get('jejak.subs', []), isPublic = LS.get('jejak.pub', false), done = LS.get('jejak.done', []), remote = false;
+    if (useSb()) {
+      try {
+        const rows = await sb('jejak_submissions?select=*&order=at.asc');
+        const st = await sb('jejak_settings?select=*&id=eq.1');
+        const dn = await sb('jejak_done?select=name');
+        subs = rows.map(r => ({ id: r.id, at: r.at, mode: r.mode, name: r.name || undefined, dur: r.dur == null ? undefined : r.dur, answers: r.answers || {} }));
+        if (st && st[0]) isPublic = !!st[0].is_public;
+        done = dn.map(r => r.name);
+        remote = true; LS.set('jejak.subs', subs); LS.set('jejak.pub', isPublic); LS.set('jejak.done', done);
+      } catch (e) { /* jatuh ke localStorage */ }
+    }
+    subs = subs.filter(s => s && s.answers).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    return { subs, isPublic, done, remote };
+  },
+  /* "done" hanya daftar nama yang sudah mengisi. Tidak ada tautan ke jawaban, jadi mode anonim tetap anonim. */
+  async save(sub, who) {
+    const subs = LS.get('jejak.subs', []); subs.push(sub); LS.set('jejak.subs', subs);
+    const done = LS.get('jejak.done', []); if (!done.includes(who)) { done.push(who); LS.set('jejak.done', done); }
+    if (useSb()) {
+      try {
+        await sb('jejak_submissions', { method: 'POST', body: JSON.stringify({ id: sub.id, at: sub.at, mode: sub.mode, name: sub.name || null, dur: sub.dur ?? null, answers: sub.answers }) });
+        await sb('jejak_done', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ name: who }) });
+        return true;
+      } catch (e) { return false; }
+    }
+    return true;
+  },
+  async release(name) {
+    LS.set('jejak.done', LS.get('jejak.done', []).filter(n => n !== name));
+    if (useSb()) { try { await sb('jejak_done?name=eq.' + encodeURIComponent(name), { method: 'DELETE' }); } catch (e) { return false; } }
+    return true;
+  },
+  async removeSub(id) {
+    LS.set('jejak.subs', LS.get('jejak.subs', []).filter(x => x.id !== id));
+    if (useSb()) { try { await sb('jejak_submissions?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); } catch (e) { return false; } }
+    return true;
+  },
+  async setPublic(v) {
+    LS.set('jejak.pub', v);
+    if (useSb()) { try { await sb('jejak_settings?id=eq.1', { method: 'PATCH', body: JSON.stringify({ is_public: v }) }); } catch (e) { return false; } }
+    return true;
+  },
+  async clearAll() {
+    LS.del('jejak.subs'); LS.del('jejak.done');
+    if (useSb()) { try { await sb('jejak_submissions?id=neq.', { method: 'DELETE' }); await sb('jejak_done?name=neq.', { method: 'DELETE' }); } catch (e) { return false; } }
+    return true;
+  }
+};
+
+/* ============ PREFERENSI & AUDIO ============ */
+const prefs = Object.assign({ vol: 35, music: true, sfx: true, auto: true }, LS.get('jejak.prefs', {}));
+const savePrefs = () => LS.set('jejak.prefs', prefs);
+const Snd = {
+  ctx: null, master: null, bus: null, timer: null, nextAt: 0, n: 0, started: false,
+  init() {
+    if (this.ctx) return true;
+    try {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+      const c = this.ctx = new C();
+      this.master = c.createGain(); this.master.gain.value = 0; this.master.connect(c.destination);
+      this.bus = c.createGain(); this.bus.connect(this.master);
+      const d = c.createDelay(1); d.delayTime.value = 0.43;
+      const fb = c.createGain(); fb.gain.value = 0.33; const wet = c.createGain(); wet.gain.value = 0.3;
+      this.bus.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(this.master);
+      return true;
+    } catch (e) { return false; }
+  },
+  level() { return prefs.music ? Math.pow(prefs.vol / 100, 1.6) * 0.55 : 0; },
+  apply() {
+    if (!this.ctx) return;
+    this.master.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.25);
+    if (this.level() > 0 && !this.timer) this.play(); else if (this.level() === 0 && this.timer) this.pause();
+  },
+  play() {
+    if (!this.ctx || this.timer) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.nextAt = this.ctx.currentTime + 0.2;
+    this.timer = setInterval(() => this.tick(), 400); this.tick();
+  },
+  pause() { clearInterval(this.timer); this.timer = null; },
+  tick() {
+    const c = this.ctx; if (this.nextAt < c.currentTime) this.nextAt = c.currentTime + 0.1;
+    while (this.nextAt < c.currentTime + 1.6) { this.chord(this.nextAt, this.n++); this.nextAt += 8; }
+  },
+  chord(t, i) {
+    const C = [[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,130.81,174.61,220],[98,146.83,164.81,246.94]][i % 4];
+    C.forEach((f, k) => [-5, 5].forEach(det => {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), lp = this.ctx.createBiquadFilter();
+      o.type = k % 2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = det;
+      lp.type = 'lowpass'; lp.frequency.value = 900;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 2.5);
+      g.gain.setValueAtTime(0.05, t + 6); g.gain.linearRampToValueAtTime(0.0001, t + 10.5);
+      o.connect(lp); lp.connect(g); g.connect(this.bus); o.start(t); o.stop(t + 10.6);
+    }));
+    const P = [392, 440, 523.25, 587.33, 659.25, 783.99, 880];
+    [0.5, 2, 3.5, 5, 6.5].forEach(b => { if (Math.random() < 0.7) this.pluck(t + b + Math.random() * 0.25, P[Math.floor(Math.random() * P.length)]); });
+  },
+  pluck(t, f) {
+    const c = this.ctx;
+    [[f, 'triangle', 0.16], [f * 2, 'sine', 0.04]].forEach(([fr, ty, a]) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.value = fr;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(a, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+      o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + 2.5);
+    });
+  },
+  fx(kind) {
+    if (!prefs.sfx || !this.ctx) return;
+    const c = this.ctx, t = c.currentTime;
+    const blip = (f0, f1, dur, vol, at = 0) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + dur * 0.8);
+      g.gain.setValueAtTime(0.0001, t + at); g.gain.linearRampToValueAtTime(vol, t + at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      o.connect(g); g.connect(c.destination); o.start(t + at); o.stop(t + at + dur + 0.02);
+    };
+    if (kind === 'click') blip(700, 520, 0.09, 0.07);
+    else if (kind === 'pop') blip(320, 720, 0.13, 0.11);
+    else if (kind === 'ok') { blip(523, 523, 0.3, 0.07); blip(659, 659, 0.35, 0.07, 0.09); blip(784, 784, 0.5, 0.07, 0.18); }
+  },
+  wake() { if (this.init()) { if (this.ctx.state === 'suspended') this.ctx.resume(); this.apply(); } }
+};
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, function once() { Snd.wake(); }, { once: true }));
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('tg')) return;
+  Snd.fx(b.classList.contains('dot') ? 'pop' : 'click');
+});
+
+/* ============ MODAL ============ */
+const lastFocus = {};
+function show(id) { lastFocus[id] = document.activeElement; const m = $(id); m.hidden = false; const f = m.querySelector('button:not(:disabled),input'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 30); }
+function hide(id) { $(id).hidden = true; const f = lastFocus[id]; if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {} }
+addEventListener('keydown', e => { if (e.key === 'Escape') ['m-set', 'm-consent'].forEach(i => { if (!$(i).hidden) { if (i === 'm-consent') cancelConsent(); else hide(i); } }); });
+
+/* ============ KONFETI ============ */
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('confetti'), x = cv.getContext('2d'); cv.hidden = false;
+  const dpr = devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; x.scale(dpr, dpr);
+  const cols = ['#F6C9B8', '#BFD8C7', '#F3E1A9', '#C9D3EE', '#EBC4DD', '#D97757', '#6B8E78'];
+  const ps = Array.from({ length: 150 }, () => ({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.6, w: 6 + Math.random() * 7, h: 8 + Math.random() * 8,
+    vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 3.5, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  (function f(now) {
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); });
+    if (now - t0 < 4200) requestAnimationFrame(f); else { x.clearRect(0, 0, innerWidth, innerHeight); cv.hidden = true; }
+  })(t0);
+}
+</script>
+<script>
+/* ============ STATE ============ */
+let profile = LS.get('jejak.profile', null);
+let mySub = LS.get('jejak.mysub', null);
+let T = LS.get('jejak.prog', null);
+let adminAuthed = false, hasilTab = 'mine', popOpen = false, advTok = 0, tTimer = null;
+const others = () => STUDENTS.filter(n => n !== (profile && profile.self));
+const SCREENS = ['welcome', 'main', 'test', 'summary', 'hasil', 'admin'];
+const saveProg = () => T ? LS.set('jejak.prog', T) : LS.del('jejak.prog');
+function go(name) {
+  SCREENS.forEach(s => $('s-' + s).hidden = s !== name); scrollTo(0, 0);
+  clearInterval(tTimer);
+  if (name === 'test') tTimer = setInterval(() => { if (T && !document.hidden) { T.elapsed++; if (T.elapsed % 8 === 0) saveProg(); } }, 1000);
+  if (name === 'main') renderMain();
+}
+
+/* ============ WELCOME ============ */
+let pick = null, activeIdx = -1, doneSet = new Set();
+async function refreshDone() { const d = await DB.loadAll(); doneSet = new Set(d.done); if (!$('nameList').hidden) renderList(); }
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function renderList() {
+  const q = norm($('nameIn').value.trim()), items = STUDENTS.filter(n => norm(n).includes(q));
+  const box = $('nameList'); activeIdx = Math.min(activeIdx, items.length - 1);
+  box.innerHTML = items.length ? items.map((n, i) => `<button type="button" class="opt" role="option" data-n="${esc(n)}" aria-selected="${i === activeIdx}"${doneSet.has(n) ? ' disabled aria-disabled="true"' : ''}>${avatar(n, 'sm')}<span class="nm2">${esc(n)}</span>${doneSet.has(n) ? `<span class="tag" style="${PILL.b3}">Sudah mengisi</span>` : ''}</button>`).join('') : '<p class="small muted" style="padding:10px">Nama tidak ditemukan.</p>';
+  box.hidden = false; $('nameIn').setAttribute('aria-expanded', 'true'); box._items = items;
+}
+function choose(n) { if (doneSet.has(n)) { $('welcomeErr').textContent = 'Nama ini sudah mengisi. Kalau salah pilih nama, minta pembuat aplikasi mereset.'; return; } pick = n; $('nameIn').value = n; $('nameList').hidden = true; $('nameIn').setAttribute('aria-expanded', 'false'); $('welcomeErr').textContent = ''; }
+$('nameIn').addEventListener('focus', () => { activeIdx = -1; renderList(); refreshDone(); });
+$('nameIn').addEventListener('input', () => { pick = null; activeIdx = -1; renderList(); });
+$('nameIn').addEventListener('keydown', e => {
+  const items = $('nameList')._items || [];
+  if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = Math.min(items.length - 1, activeIdx + 1); renderList(); $('nameList').querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = Math.max(0, activeIdx - 1); renderList(); $('nameList').querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }); }
+  else if (e.key === 'Enter' && !$('nameList').hidden && items.length && (activeIdx >= 0 || items.length === 1)) { e.preventDefault(); choose(items[Math.max(0, activeIdx)]); }
+  else if (e.key === 'Escape') $('nameList').hidden = true;
+});
+$('nameList').addEventListener('mousedown', e => e.preventDefault());
+$('nameList').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) choose(b.dataset.n); });
+document.addEventListener('click', e => { if (!e.target.closest('.combo')) $('nameList').hidden = true; });
+$('welcomeForm').addEventListener('submit', e => {
+  e.preventDefault(); Snd.wake();
+  const err = $('welcomeErr'), code = $('codeIn').value.trim().toUpperCase();
+  if (code !== CONFIG.code) { err.textContent = 'Kode kelas belum cocok. Cek lagi kodenya ya.'; $('codeIn').focus(); return; }
+  const typed = STUDENTS.find(n => norm(n) === norm($('nameIn').value.trim()));
+  const who = pick || typed;
+  if (who && doneSet.has(who)) { err.textContent = 'Nama ini sudah mengisi. Kalau salah pilih nama, minta pembuat aplikasi mereset.'; return; }
+  if (!who) { err.textContent = 'Pilih namamu dari daftar kelas.'; $('nameIn').focus(); return; }
+  const prev = LS.get('jejak.prev', null);
+  if (prev && prev !== who) { T = null; saveProg(); mySub = null; LS.del('jejak.mysub'); }
+  LS.del('jejak.prev');
+  profile = { self: who, ok: false }; LS.set('jejak.profile', profile);
+  openPurpose(true);
+});
+
+/* ============ TUJUAN (modal dengan kunci baca) ============ */
+let purLocked = false, purCancel = null;
+function openPurpose(locked) {
+  purLocked = locked; const btn = $('purClose'), body = $('purBody'), hint = $('purHint');
+  if (purCancel) purCancel(); purCancel = null; body.scrollTop = 0; show('m-purpose');
+  if (!locked) { btn.disabled = false; hint.textContent = ''; body.onscroll = null; return; }
+  btn.disabled = true; let started = false;
+  const check = () => {
+    if (started) return;
+    if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4) {
+      started = true;
+      purCancel = countdown(3, n => hint.textContent = n > 0 ? `Tombol aktif dalam ${n}...` : '0', () => { hint.textContent = ''; btn.disabled = false; btn.focus(); });
+    } else hint.textContent = 'Gulir sampai bawah untuk melanjutkan';
+  };
+  body.onscroll = check; check();
+}
+$('purClose').addEventListener('click', () => { if (purLocked) show('m-yakin'); else hide('m-purpose'); });
+$('yakNo').addEventListener('click', () => hide('m-yakin'));
+$('yakYes').addEventListener('click', () => { hide('m-yakin'); hide('m-purpose'); purLocked = false; Snd.fx('ok'); show('m-ok'); });
+$('okGo').addEventListener('click', () => { hide('m-ok'); profile.ok = true; LS.set('jejak.profile', profile); go('main'); });
+
+/* ============ MENU UTAMA ============ */
+function renderMain() {
+  const first = profile.self.replace(/^RM\.\s*/, '').split(' ')[0];
+  $('mainHello').textContent = `Halo, ${first}!`;
+  const left = T ? Object.keys(T.answers).length : 0;
+  $('miTestSub').textContent = mySub ? 'Sudah selesai. Lihat ringkasanmu' : T ? `Lanjutkan, ${left} dari ${others().length} teman sudah dijawab` : `${others().length} teman, satu pertanyaan untuk tiap orang`;
+  $('lnkResult').hidden = !mySub;
+  if (mySub && !renderMain.busy) {
+    renderMain.busy = true;
+    DB.loadAll().then(d => { renderMain.busy = false; if ((d.remote || !useSb()) && mySub && !d.subs.some(x => x.id === mySub.id)) { mySub = null; LS.del('jejak.mysub'); if (!$('s-main').hidden) renderMain(); } }).catch(() => { renderMain.busy = false; });
+  }
+}
+$('miTest').addEventListener('click', () => {
+  if (mySub) { renderSummary(); go('summary'); }
+  else if (T) { go('test'); renderCard(); }
+  else openConsent();
+});
+$('miSet').addEventListener('click', openSettings);
+$('miGoal').addEventListener('click', () => openPurpose(false));
+$('lnkResult').addEventListener('click', () => { hasilTab = 'mine'; renderHasil(); go('hasil'); });
+$('lnkWho').addEventListener('click', () => { LS.set('jejak.prev', profile.self); profile = null; LS.del('jejak.profile'); pick = null; $('nameIn').value = ''; go('welcome'); refreshDone(); });
+
+/* ============ PERSETUJUAN PRIVASI ============ */
+let conCancel = [];
+function openConsent() {
+  const defs = [['cAnon', 'Anonim / Rahasia'], ['cNamed', 'Boleh Dilihat Pembuat']];
+  conCancel.forEach(c => c()); conCancel = [];
+  defs.forEach(([id, t]) => { const b = $(id); b.disabled = true; b.textContent = `${t} (3)`; });
+  show('m-consent');
+  defs.forEach(([id, t]) => conCancel.push(countdown(3, n => { $(id).textContent = n > 0 ? `${t} (${n})` : t; }, () => { $(id).disabled = false; })));
+}
+function cancelConsent() { conCancel.forEach(c => c()); conCancel = []; hide('m-consent'); }
+$('cCancel').addEventListener('click', cancelConsent);
+$('cAnon').addEventListener('click', () => beginTest('anon'));
+$('cNamed').addEventListener('click', () => beginTest('named'));
+function beginTest(mode) {
+  cancelConsent(); T = { mode, idx: 0, answers: {}, elapsed: 0 }; saveProg(); go('test'); renderCard();
+}
+
+/* ============ TES ============ */
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const DOTS = [[5, 'l'], [4, 'm'], [3, 's'], [2, 'm'], [1, 'l']];
+function renderScale(v) {
+  $('scale').innerHTML = DOTS.map(([k, sz]) => {
+    const on = k === 3 ? (v === 3 || v === 2.5 || v === 'x') : v === k;
+    const lab = k === 3 ? 'Netral, Biasa saja, atau Tidak tahu' : LABEL[k];
+    const pop = k === 3 && popOpen ? `<div class="pop" role="menu">${[[3, 'Netral'], [2.5, 'Biasa saja'], ['x', 'Tidak tahu']].map(([pv, pl]) => `<button type="button" role="menuitem" data-v="${pv}" class="${v === pv ? 'on' : ''}">${pl}</button>`).join('')}</div>` : '';
+    return `<div class="dwrap"><button type="button" class="dot c${k} ${sz} ${on ? 'on' : ''}" data-k="${k}" role="radio" aria-checked="${on}" aria-label="${lab}"${k === 3 ? ' aria-haspopup="menu"' : ''}>${CHECK}</button>${pop}</div>`;
+  }).join('');
+}
+function renderCard() {
+  const list = others(), name = list[T.idx], v = T.answers[name];
+  const done = list.filter(n => T.answers[n] != null).length, last = T.idx === list.length - 1;
+  $('tCount').textContent = `Teman ${T.idx + 1} dari ${list.length}`;
+  $('tPct').textContent = `${done} terjawab`;
+  $('tBar').setAttribute('aria-valuenow', done); $('tBar').setAttribute('aria-valuemax', list.length);
+  $('tBar').firstElementChild.style.width = (done / list.length * 100) + '%';
+  $('tAv').outerHTML = avatar(name, 'lg').replace('class="avatar lg"', 'id="tAv" class="avatar lg"');
+  $('tName').textContent = name;
+  $('tQ').textContent = `Seberapa akrab dan nyaman kamu berinteraksi dengan ${name} saat ini?`;
+  $('tChosen').textContent = v != null ? LABEL[v] : '';
+  $('tChosen').style.color = v == null ? '' : { b5: 'var(--sage-ink)', b4: 'var(--sage-ink)', b3: 'var(--gray-ink)', b2: 'var(--terra-ink)', b1: 'var(--terra-ink)' }[bucket(v)];
+  renderScale(v);
+  $('tPrev').disabled = T.idx === 0;
+  $('tNext').textContent = last ? 'Kirim Jawaban' : 'Lanjut';
+  $('tNext').disabled = v == null;
+}
+function answer(v) {
+  const list = others(), name = list[T.idx]; T.answers[name] = v; popOpen = false; saveProg(); renderCard();
+  const tok = ++advTok;
+  if (prefs.auto && T.idx < list.length - 1) setTimeout(() => { if (tok === advTok && T && !$('s-test').hidden) { T.idx++; saveProg(); renderCard(); } }, 420);
+}
+function step(d) { advTok++; popOpen = false; T.idx = Math.max(0, Math.min(others().length - 1, T.idx + d)); saveProg(); renderCard(); }
+$('scale').addEventListener('click', e => {
+  const p = e.target.closest('.pop button');
+  if (p) { const raw = p.dataset.v; return answer(raw === 'x' ? 'x' : +raw); }
+  const d = e.target.closest('.dot'); if (!d) return;
+  const k = d.dataset.k;
+  if (k === '3') { popOpen = !popOpen; renderCard(); } else answer(+k);
+});
+document.addEventListener('click', e => { if (popOpen && !e.target.closest('.pop,.dot.c3')) { popOpen = false; if (T) renderCard(); } });
+$('tPrev').addEventListener('click', () => step(-1));
+$('tNext').addEventListener('click', () => { if (T.idx < others().length - 1) step(1); else submit(); });
+async function submit() {
+  const list = others(), miss = list.findIndex(n => T.answers[n] == null);
+  if (miss >= 0) { T.idx = miss; saveProg(); renderCard(); toast('Masih ada teman yang belum kamu jawab.'); return; }
+  const answers = {}; list.forEach(n => answers[n] = T.answers[n]);
+  const sub = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), at: new Date().toISOString(), mode: T.mode, answers };
+  if (T.mode === 'named') { sub.name = profile.self; sub.dur = T.elapsed; }
+  $('tNext').disabled = true;
+  const ok = await DB.save(sub, profile.self);
+  mySub = sub; LS.set('jejak.mysub', sub); T = null; saveProg(); clearInterval(tTimer);
+  if (!ok) toast('Tersimpan di perangkat ini, tapi database bersama belum terjangkau.');
+  Snd.fx('ok'); confetti(); show('m-thanks');
+}
+$('thkGo').addEventListener('click', () => { hide('m-thanks'); renderSummary(); go('summary'); });
+
+/* ============ RINGKASAN & HASIL ============ */
+function counts(answers) {
+  const c = { b5: 0, b4: 0, b3: 0, b2: 0, b1: 0, n3: 0, n25: 0, nx: 0 };
+  Object.values(answers).forEach(v => { c[bucket(v)]++; if (v === 3) c.n3++; else if (v === 2.5) c.n25++; else if (v === 'x') c.nx++; });
+  return c;
+}
+function renderSummary() {
+  const c = counts(mySub.answers), total = Object.keys(mySub.answers).length;
+  $('sumSub').textContent = `Kamu menjawab ${total} teman sekelas.`;
+  $('sumTiles').innerHTML = [
+    ['t5', c.b5, 'Sangat Akrab', ''], ['t4', c.b4, 'Cukup Akrab', ''],
+    ['t3', c.b3, 'Netral / Biasa saja / Tidak tahu', `${c.n3} netral, ${c.n25} biasa saja, ${c.nx} tidak tahu`],
+    ['t2', c.b2, 'Kurang Akrab', ''], ['t1', c.b1, 'Belum Kenal Dekat', '']
+  ].map(([k, n, l, d]) => `<div class="tile ${k}"><b>${n}</b><span>${l}</span>${d ? `<span style="font-weight:500;opacity:.85">${d}</span>` : ''}</div>`).join('');
+}
+$('sumMore').addEventListener('click', () => { hasilTab = 'mine'; renderHasil(); go('hasil'); });
+$('sumHome').addEventListener('click', () => go('main'));
+$('hasilHome').addEventListener('click', () => go('main'));
+$('tabMine').addEventListener('click', () => { hasilTab = 'mine'; renderHasil(); });
+$('tabClass').addEventListener('click', () => { hasilTab = 'class'; renderHasil(); });
+const scoreOf = v => v === 'x' ? -1 : +v;
+function stackBar(c, tot) { return `<div class="stack" role="img" aria-label="Sebaran jawaban">${['b5', 'b4', 'b3', 'b2', 'b1'].map(k => c[k] ? `<i style="width:${c[k] / tot * 100}%;background:${SEG[k]}"></i>` : '').join('')}</div>`; }
+function renderHasil() {
+  $('tabMine').setAttribute('aria-selected', hasilTab === 'mine'); $('tabClass').setAttribute('aria-selected', hasilTab === 'class');
+  const body = $('hasilBody');
+  if (hasilTab === 'mine') {
+    if (!mySub) { body.innerHTML = '<div class="card center muted">Kamu belum menyelesaikan tes.</div>'; return; }
+    const ents = Object.entries(mySub.answers).sort((a, b) => scoreOf(b[1]) - scoreOf(a[1]) || a[0].localeCompare(b[0]));
+    body.innerHTML = `<div class="card"><div class="rows">${ents.map(([n, v]) => `<div class="row">${avatar(n, 'sm')}<span class="nm">${esc(n)}</span><span class="pill" style="${PILL[bucket(v)]}">${LABEL[v]}</span></div>`).join('')}</div></div>`;
+    return;
+  }
+  renderClass();
+}
+async function renderClass() {
+  const body = $('hasilBody'); body.innerHTML = '<p class="center muted">Memuat…</p>';
+  const d = await DB.loadAll(); if (hasilTab !== 'class') return;
+  if (!d.isPublic) {
+    body.innerHTML = `<div class="lockwrap"><div class="ghost" aria-hidden="true">${Array.from({ length: 7 }, () => '<div class="sk"></div>').join('')}</div>
+      <div class="cover" role="status"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+      <h3>Hasil kelas masih dikunci oleh pembuat aplikasi</h3><p class="small" style="opacity:.8">Kamu tetap bisa melihat hasilmu sendiri di tab Hasil Saya.</p></div></div>`;
+    return;
+  }
+  const subs = d.subs;
+  const board = STUDENTS.map(n => {
+    const c = { b5: 0, b4: 0, b3: 0, b2: 0, b1: 0, x: 0 }; let sum = 0, cnt = 0;
+    subs.forEach(s => { const v = s.answers[n]; if (v == null) return; if (v === 'x') { c.x++; return; } c[bucket(v)]++; sum += +v; cnt++; });
+    return { n, avg: cnt ? sum / cnt : null, cnt, c };
+  }).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || a.n.localeCompare(b.n));
+  const lb = board.map((r, i) => {
+    const col = r.avg == null ? 'var(--gray)' : r.avg >= 3.6 ? 'var(--sage)' : r.avg >= 2.6 ? 'var(--gray)' : 'var(--terra)';
+    return `<div class="row"><span class="rank">#${i + 1}</span>${avatar(r.n, 'sm')}<div class="lb"><div class="h"><span class="nm">${esc(r.n)}</span><span class="sc">${r.avg == null ? '–' : r.avg.toFixed(1)}</span></div>
+      <div class="meter"><i style="width:${r.avg == null ? 0 : r.avg / 5 * 100}%;background:${col}"></i></div>${r.cnt ? stackBar(r.c, r.cnt) : ''}
+      <div class="bd">Sangat ${r.c.b5} · Cukup ${r.c.b4} · Netral ${r.c.b3} · Kurang ${r.c.b2} · Belum ${r.c.b1} · Tidak tahu ${r.c.x}</div></div></div>`;
+  }).join('');
+  const resp = subs.map((s, i) => { const c = counts(s.answers), tot = Object.keys(s.answers).length || 1;
+    return `<div class="row"><span class="rank">#${i + 1}</span><div class="lb"><div class="h"><b>Responden #${i + 1}</b></div>${stackBar(c, tot)}<div class="bd">Sangat ${c.b5} · Cukup ${c.b4} · Netral ${c.b3} · Kurang ${c.b2} · Belum ${c.b1}</div></div></div>`; }).join('');
+  body.innerHTML = `<div class="card"><h2 style="font-size:1.25rem;margin-bottom:4px">Papan Peringkat Kelas</h2><p class="small muted" style="margin-bottom:8px">Urut dari rata-rata keakraban tertinggi. Berdasarkan ${subs.length} responden.</p><div class="rows">${lb}</div></div>
+    <div class="card"><h2 style="font-size:1.25rem;margin-bottom:4px">Daftar Jawaban Masuk</h2><p class="small muted" style="margin-bottom:8px">Semua responden anonim bagi teman sekelas.</p><div class="rows">${resp || '<p class="muted small">Belum ada jawaban masuk.</p>'}</div></div>`;
+}
+
+/* ============ PENGATURAN ============ */
+function syncSet() {
+  $('vol').value = prefs.vol;
+  [['tgMusic', 'music'], ['tgSfx', 'sfx'], ['tgAuto', 'auto']].forEach(([id, k]) => $(id).setAttribute('aria-checked', prefs[k]));
+  $('resetNote').hidden = true; $('resetBtn').textContent = 'Hapus data di perangkat ini';
+}
+function openSettings() { syncSet(); show('m-set'); }
+$('gear').addEventListener('click', openSettings);
+$('setClose').addEventListener('click', () => hide('m-set'));
+$('vol').addEventListener('input', e => { prefs.vol = +e.target.value; savePrefs(); Snd.wake(); Snd.apply(); });
+[['tgMusic', 'music'], ['tgSfx', 'sfx'], ['tgAuto', 'auto']].forEach(([id, k]) => $(id).addEventListener('click', () => {
+  prefs[k] = !prefs[k]; savePrefs(); $(id).setAttribute('aria-checked', prefs[k]); Snd.wake(); Snd.apply(); if (k === 'sfx' && prefs.sfx) Snd.fx('pop');
+}));
+let resetArm = false;
+$('resetBtn').addEventListener('click', () => {
+  if (!resetArm) { resetArm = true; $('resetNote').hidden = false; $('resetBtn').textContent = 'Klik sekali lagi untuk menghapus'; setTimeout(() => { resetArm = false; }, 4000); return; }
+  resetArm = false; ['jejak.profile', 'jejak.prog', 'jejak.mysub', 'jejak.prev'].forEach(LS.del); profile = null; mySub = null; T = null; pick = null; $('nameIn').value = '';
+  hide('m-set'); history.replaceState(null, '', location.pathname); go('welcome'); toast('Data di perangkat ini sudah dihapus.');
+});
+
+/* ============ ADMIN (#admin) ============ */
+async function renderAdmin() {
+  const w = $('adminWrap');
+  if (!adminAuthed) {
+    w.style.maxWidth = '420px';
+    w.innerHTML = `<div class="center"><h1 class="hello">Dasbor Admin</h1><p class="muted" style="margin-top:6px">Masukkan PIN untuk melanjutkan.</p></div>
+      <form class="card" id="pinForm" style="display:flex;flex-direction:column;gap:14px"><div><label class="lbl" for="pinIn">PIN</label><input class="input" id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+      <div class="err" id="pinErr" role="alert"></div><button class="btn block" type="submit">Masuk</button></form>
+      <button class="link" id="adBack" style="align-self:center">Kembali ke aplikasi</button>`;
+    return;
+  }
+  w.style.maxWidth = '720px'; w.innerHTML = '<p class="center muted">Memuat…</p>';
+  const d = await DB.loadAll(); if ($('s-admin').hidden) return;
+  const anon = d.subs.filter(s => s.mode !== 'named').length, named = d.subs.length - anon;
+  const order = STUDENTS.reduce((m, n, i) => (m[n] = i, m), {});
+  const items = d.subs.map((s, i) => {
+    const isNamed = s.mode === 'named';
+    const ans = Object.entries(s.answers).sort((a, b) => (order[a[0]] ?? 99) - (order[b[0]] ?? 99));
+    return `<details class="sub"><summary><b>Responden #${i + 1}</b>${isNamed ? `<span class="tag" style="${PILL.b5}">Boleh dilihat</span><span>${esc(s.name || '')}</span><span class="muted small">${s.dur == null ? '' : esc(fmtDur(s.dur))}</span>` : `<span class="tag" style="${PILL.b3}">Anonim</span>`}
+      <span class="muted small" style="margin-left:auto">${new Date(s.at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</span><button class="btn ghost" data-del="${esc(s.id)}" style="padding:6px 14px;font-size:.8rem;color:var(--terra-ink)">Hapus / Reset</button></summary>
+      <div class="det"><div class="rows">${ans.map(([n, v]) => `<div class="row">${avatar(n, 'sm')}<span class="nm">${esc(n)}</span><span class="pill" style="${PILL[bucket(v)]}">${esc(LABEL[v] || '')}</span></div>`).join('')}</div></div></details>`;
+  }).join('');
+  const claims = d.done.slice().sort((a, b) => (order[a] ?? 99) - (order[b] ?? 99)).map(n => `<div class="row">${avatar(n, 'sm')}<span class="nm">${esc(n)}</span><button class="btn ghost" data-free="${esc(n)}" style="padding:6px 14px;font-size:.8rem">Bebaskan nama</button></div>`).join('');
+  w.innerHTML = `<div class="top"><h1 style="font-size:1.6rem">Dasbor Admin</h1><button class="link" id="adBack">Kembali ke aplikasi</button></div>
+    <div class="status ${d.isPublic ? 'open' : ''}"><div><h3>Status Hasil Kelas: ${d.isPublic ? 'Terbuka' : 'Tertutup'}</h3><p class="small muted">${d.isPublic ? 'Peringkat dan daftar jawaban terlihat oleh semua.' : 'Teman sekelas hanya melihat hasilnya sendiri.'}</p></div>
+      <button class="tg" id="adTog" role="switch" aria-checked="${d.isPublic}" aria-label="Status hasil kelas terbuka"></button></div>
+    <div class="tiles"><div class="tile t3"><b>${d.subs.length}</b><span>Total responden</span></div><div class="tile t5"><b>${named}</b><span>Boleh dilihat</span></div><div class="tile t4"><b>${anon}</b><span>Anonim</span></div></div>
+    <p class="small muted">Penyimpanan: ${d.remote ? 'Supabase (bersama)' : useSb() ? 'Supabase tidak terjangkau, memakai salinan localStorage' : 'localStorage, hanya terlihat di browser ini'}.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="adRef">Muat ulang</button><button class="btn ghost" id="adCopy">Salin data (JSON)</button><button class="btn ghost" id="adDel" style="color:var(--terra-ink)">Hapus semua jawaban</button></div>
+    <div style="display:flex;flex-direction:column;gap:10px">${items || '<div class="card center muted">Belum ada jawaban masuk.</div>'}</div>
+    <div class="card"><h2 style="font-size:1.15rem;margin-bottom:4px">Nama yang sudah mengisi (${d.done.length})</h2><p class="small muted" style="margin-bottom:8px">Nama di daftar ini tidak bisa dipilih lagi di halaman masuk. Untuk jawaban anonim, nama tidak terhubung ke jawaban, jadi bebaskan namanya dari sini.</p><div class="rows">${claims || '<p class="muted small">Belum ada.</p>'}</div></div>`;
+  w._d = d;
+}
+$('adminWrap').addEventListener('submit', e => {
+  if (e.target.id !== 'pinForm') return; e.preventDefault();
+  if ($('pinIn').value === CONFIG.pin) { adminAuthed = true; renderAdmin(); } else { $('pinErr').textContent = 'PIN salah.'; $('pinIn').select(); }
+});
+let delArm = false;
+$('adminWrap').addEventListener('click', async e => {
+  const btn = e.target.closest('button'), id = (btn || {}).id, w = $('adminWrap');
+  if (btn && btn.dataset.del) {
+    e.preventDefault(); const sid = btn.dataset.del;
+    if (btn.dataset.arm !== '1') { btn.dataset.arm = '1'; btn.textContent = 'Yakin? Klik lagi'; setTimeout(() => { if (btn.isConnected) { btn.dataset.arm = ''; btn.textContent = 'Hapus / Reset'; } }, 4000); return; }
+    const sub = w._d.subs.find(x => x.id === sid); await DB.removeSub(sid);
+    if (sub && sub.mode === 'named' && sub.name) { await DB.release(sub.name); toast(`Jawaban dihapus dan nama ${sub.name} bisa dipilih lagi.`); }
+    else toast('Jawaban anonim dihapus. Bebaskan namanya lewat daftar nama di bawah.');
+    renderAdmin(); return;
+  }
+  if (btn && btn.dataset.free) { await DB.release(btn.dataset.free); toast(`Nama ${btn.dataset.free} bisa dipilih lagi.`); renderAdmin(); return; }
+  if (id === 'adBack') { history.replaceState(null, '', location.pathname); route(); }
+  else if (id === 'adRef') renderAdmin();
+  else if (id === 'adTog') { const ok = await DB.setPublic(!w._d.isPublic); if (!ok) toast('Perubahan tersimpan lokal saja. Database bersama belum terjangkau.'); renderAdmin(); }
+  else if (id === 'adCopy') { try { await navigator.clipboard.writeText(JSON.stringify(w._d.subs, null, 2)); toast('Data disalin.'); } catch (er) { toast('Browser menolak menyalin.'); } }
+  else if (id === 'adDel') {
+    const b = e.target.closest('button');
+    if (!delArm) { delArm = true; b.textContent = 'Klik sekali lagi untuk menghapus'; setTimeout(() => { delArm = false; if (b.isConnected) b.textContent = 'Hapus semua jawaban'; }, 4000); return; }
+    delArm = false; await DB.clearAll(); toast('Semua jawaban dihapus.'); renderAdmin();
+  }
+});
+
+/* ============ PINTASAN ADMIN: ketuk judul 5 kali ============ */
+let taps = [];
+$('brand').addEventListener('click', () => {
+  const now = Date.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
+  if (taps.length >= 5) { taps = []; if (location.hash === '#admin') route(); else location.hash = '#admin'; }
+});
+
+/* ============ ROUTE ============ */
+function route() {
+  if (location.hash === '#admin' || location.pathname.endsWith('/admin')) { go('admin'); renderAdmin(); return; }
+  if (profile && profile.ok) { if (T && !$('s-test').hidden) return; go('main'); }
+  else { if (profile) { $('nameIn').value = profile.self; pick = profile.self; } go('welcome'); }
+}
+addEventListener('hashchange', route);
+route();
+refreshDone();
+</script>
+
+</body></html>
