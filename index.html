@@ -375,7 +375,7 @@ function countdown(n, tick, done) {
 const useSb = () => !!(CONFIG.url && CONFIG.key);
 async function sb(path, opts = {}) {
   const r = await fetch(CONFIG.url.replace(/\/$/, '') + '/rest/v1/' + path, { ...opts,
-    headers: { apikey: CONFIG.key, Authorization: 'Bearer ' + CONFIG.key, 'Content-Type': 'application/json', Prefer: 'return=minimal', ...(opts.headers || {}) } });
+    headers: { apikey: CONFIG.key, 'Content-Type': 'application/json', Prefer: 'return=minimal', ...(opts.headers || {}) } });
   if (!r.ok) throw new Error('sb ' + r.status);
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
@@ -855,9 +855,45 @@ function route() {
   if (profile && profile.ok) { if (T && !$('s-test').hidden) return; go('main'); }
   else { if (profile) { $('nameIn').value = profile.self; pick = profile.self; } go('welcome'); }
 }
+async function syncLocalToRemote() {
+  if (!useSb() || !mySub || !profile || !profile.self) return;
+  try {
+    const d = await DB.loadAll();
+    if (!d.remote) return;
+    const existsSub = d.subs.some(x => x.id === mySub.id);
+    const existsDone = d.done.includes(profile.self);
+    if (!existsSub) {
+      await sb('jejak_submissions', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+        body: JSON.stringify({
+          id: mySub.id,
+          at: mySub.at,
+          mode: mySub.mode,
+          name: mySub.name || null,
+          dur: mySub.dur ?? null,
+          answers: mySub.answers
+        })
+      });
+    }
+    if (!existsDone) {
+      await sb('jejak_done', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+        body: JSON.stringify({ name: profile.self })
+      });
+    }
+    if (!existsSub || !existsDone) {
+      await refreshDone();
+    }
+  } catch (e) {}
+}
+
 addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncLocalToRemote(); });
 route();
 refreshDone();
+syncLocalToRemote();
 </script>
 
 </body></html>
