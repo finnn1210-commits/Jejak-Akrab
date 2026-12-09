@@ -246,7 +246,7 @@ input[type=range]{width:100%;accent-color:var(--sage-ink)}
 <!-- HASIL -->
 <main class="screen" id="s-hasil" hidden>
   <div class="wrap">
-    <div class="top"><h1 style="font-size:1.6rem">Hasil</h1><button class="btn ghost" id="hasilHome" style="padding:9px 18px">Menu</button></div>
+    <div class="top"><h1 style="font-size:1.6rem">Hasil</h1><button class="btn ghost" id="hasilHome" style="padding:9px 18px">Kembali</button></div>
     <div class="tabs" role="tablist">
       <button role="tab" id="tabMine" aria-selected="true">Hasil Saya (Detail)</button>
       <button role="tab" id="tabClass" aria-selected="false">Hasil Kelas &amp; Responden Lain</button>
@@ -262,8 +262,9 @@ input[type=range]{width:100%;accent-color:var(--sage-ink)}
 
 <!-- MODAL: tujuan -->
 <div class="ov" id="m-purpose" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="purT">
-  <header><h2 id="purT">Tentang Jejak Akrab</h2></header>
-  <div class="body" id="purBody" style="max-height:min(46vh,340px)" tabindex="0">
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 id="purT">Tentang Jejak Akrab</h2><span id="purBadge" style="font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--terra-t);color:var(--terra-ink);white-space:nowrap">↓ Gulir ke bawah</span></header>
+  <div style="position:relative;display:flex;flex-direction:column;min-height:0">
+  <div class="body" id="purBody" style="max-height:min(46vh,340px);padding-bottom:28px" tabindex="0">
     <p><b>Jejak Akrab</b> adalah peta kecil tentang seberapa dekat kita satu sama lain di kelas ini. Tiap orang menilai teman sekelasnya satu per satu, lalu semua jawaban digabung menjadi gambaran bersama.</p>
     <p><b>Tujuannya ramah dan membangun.</b> Kita ingin tahu siapa saja yang sudah akrab, siapa yang masih jarang ngobrol, dan di mana kita bisa saling menyapa lebih sering. Dari peta ini, kelas bisa merancang kegiatan yang mempertemukan teman-teman yang belum sempat dekat.</p>
     <p><b>Ini bukan alat penghakiman atau perundungan.</b> Angka di sini hanya menunjukkan kedekatan saat ini, bukan nilai seseorang. "Belum Kenal Dekat" artinya belum sempat berinteraksi banyak, bukan berarti tidak disukai. Tolong jangan pernah dipakai untuk mengejek, membandingkan, atau menyudutkan siapa pun.</p>
@@ -273,7 +274,9 @@ input[type=range]{width:100%;accent-color:var(--sage-ink)}
     <p><b>Satu permintaan.</b> Tidak ada paksaan. Jawablah sejujur dan sebaik hatimu. Jawaban yang jujur membuat peta ini berguna untuk kita semua.</p>
     <p>Terima kasih sudah ikut membangun kelas yang lebih hangat.</p>
   </div>
-  <footer><span class="hint" id="purHint"></span><button class="btn" id="purClose">Tutup / Lanjut</button></footer>
+  <div id="purFade" style="pointer-events:none;position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.96));display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px"><span style="font-size:.78rem;font-weight:700;color:var(--terra-ink);background:var(--terra-t);padding:3px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(45,42,38,.1)">↓ Gulir ke bawah untuk mengaktifkan tombol</span></div>
+  </div>
+  <footer style="flex-direction:column;align-items:stretch;gap:8px"><div id="purHint" style="font-size:.85rem;font-weight:600;color:var(--terra-ink);text-align:center"></div><button class="btn block" id="purClose">Tutup / Lanjut</button></footer>
 </div></div>
 
 <!-- MODAL: yakin -->
@@ -535,7 +538,7 @@ function confetti() {
 let profile = LS.get('jejak.profile', null);
 let mySub = LS.get('jejak.mysub', null);
 let T = LS.get('jejak.prog', null);
-let adminAuthed = false, hasilTab = 'mine', popOpen = false, advTok = 0, tTimer = null;
+let adminAuthed = false, adminPreview = false, hasilTab = 'mine', popOpen = false, advTok = 0, tTimer = null;
 const others = () => STUDENTS.filter(n => n !== (profile && profile.self));
 const SCREENS = ['welcome', 'main', 'test', 'summary', 'hasil', 'admin'];
 const saveProg = () => T ? LS.set('jejak.prog', T) : LS.del('jejak.prog');
@@ -587,16 +590,38 @@ $('welcomeForm').addEventListener('submit', e => {
 /* ============ TUJUAN (modal dengan kunci baca) ============ */
 let purLocked = false, purCancel = null;
 function openPurpose(locked) {
-  purLocked = locked; const btn = $('purClose'), body = $('purBody'), hint = $('purHint');
+  purLocked = locked; const btn = $('purClose'), body = $('purBody'), hint = $('purHint'), fade = $('purFade'), badge = $('purBadge');
   if (purCancel) purCancel(); purCancel = null; body.scrollTop = 0; show('m-purpose');
-  if (!locked) { btn.disabled = false; hint.textContent = ''; body.onscroll = null; return; }
-  btn.disabled = true; let started = false;
+  if (!locked) { btn.disabled = false; hint.textContent = ''; fade.hidden = true; badge.hidden = true; body.onscroll = null; return; }
+  btn.disabled = true; fade.hidden = false; badge.hidden = false;
+  badge.textContent = '↓ Gulir ke bawah';
+  badge.style.background = 'var(--terra-t)'; badge.style.color = 'var(--terra-ink)';
+  let started = false;
   const check = () => {
+    const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 16;
+    if (atBottom) fade.hidden = true;
     if (started) return;
-    if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4) {
+    if (atBottom) {
       started = true;
-      purCancel = countdown(3, n => hint.textContent = n > 0 ? `Tombol aktif dalam ${n}...` : '0', () => { hint.textContent = ''; btn.disabled = false; btn.focus(); });
-    } else hint.textContent = 'Gulir sampai bawah untuk melanjutkan';
+      badge.textContent = '✓ Sudah dibaca';
+      badge.style.background = 'var(--sage-t)'; badge.style.color = 'var(--sage-ink)';
+      hint.style.color = 'var(--sage-ink)';
+      purCancel = countdown(3, n => {
+        if (n > 0) {
+          hint.textContent = `Tombol aktif dalam ${n} detik...`;
+          btn.textContent = `Tunggu (${n})`;
+        }
+      }, () => {
+        hint.textContent = '';
+        btn.textContent = 'Tutup / Lanjut';
+        btn.disabled = false;
+        btn.focus();
+      });
+    } else {
+      hint.style.color = 'var(--terra-ink)';
+      hint.textContent = '👆 Geser teks di atas sampai paling bawah dulu ya';
+      btn.textContent = 'Baca sampai bawah dulu';
+    }
   };
   body.onscroll = check; check();
 }
@@ -719,7 +744,7 @@ function renderSummary() {
 }
 $('sumMore').addEventListener('click', () => { hasilTab = 'mine'; renderHasil(); go('hasil'); });
 $('sumHome').addEventListener('click', () => go('main'));
-$('hasilHome').addEventListener('click', () => go('main'));
+$('hasilHome').addEventListener('click', () => { if (adminPreview || !profile || !profile.ok) { adminPreview = false; go('admin'); renderAdmin(); } else go('main'); });
 $('tabMine').addEventListener('click', () => { hasilTab = 'mine'; renderHasil(); });
 $('tabClass').addEventListener('click', () => { hasilTab = 'class'; renderHasil(); });
 const scoreOf = v => v === 'x' ? -1 : +v;
@@ -738,7 +763,7 @@ function renderHasil() {
 async function renderClass() {
   const body = $('hasilBody'); body.innerHTML = '<p class="center muted">Memuat…</p>';
   const d = await DB.loadAll(); if (hasilTab !== 'class') return;
-  if (!d.isPublic) {
+  if (!d.isPublic && !(adminAuthed && adminPreview)) {
     body.innerHTML = `<div class="lockwrap"><div class="ghost" aria-hidden="true">${Array.from({ length: 7 }, () => '<div class="sk"></div>').join('')}</div>
       <div class="cover" role="status"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
       <h3>Hasil kelas masih dikunci oleh pembuat aplikasi</h3><p class="small" style="opacity:.8">Kamu tetap bisa melihat hasilmu sendiri di tab Hasil Saya.</p></div></div>`;
@@ -810,7 +835,7 @@ async function renderAdmin() {
       <button class="tg" id="adTog" role="switch" aria-checked="${d.isPublic}" aria-label="Status hasil kelas terbuka"></button></div>
     <div class="tiles"><div class="tile t3"><b>${d.subs.length}</b><span>Total responden</span></div><div class="tile t5"><b>${named}</b><span>Boleh dilihat</span></div><div class="tile t4"><b>${anon}</b><span>Anonim</span></div></div>
     <p class="small muted">Penyimpanan: ${d.remote ? 'Supabase (bersama)' : useSb() ? 'Supabase tidak terjangkau, memakai salinan localStorage' : 'localStorage, hanya terlihat di browser ini'}.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="adRef">Muat ulang</button><button class="btn ghost" id="adCopy">Salin data (JSON)</button><button class="btn ghost" id="adDel" style="color:var(--terra-ink)">Hapus semua jawaban</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="adResults" style="padding:10px 18px">Lihat Hasil Akhir / Kelas</button><button class="btn ghost" id="adRef">Muat ulang</button><button class="btn ghost" id="adCopy">Salin data (JSON)</button><button class="btn ghost" id="adDel" style="color:var(--terra-ink)">Hapus semua jawaban</button></div>
     <div style="display:flex;flex-direction:column;gap:10px">${items || '<div class="card center muted">Belum ada jawaban masuk.</div>'}</div>
     <div class="card"><h2 style="font-size:1.15rem;margin-bottom:4px">Nama yang sudah mengisi (${d.done.length})</h2><p class="small muted" style="margin-bottom:8px">Nama di daftar ini tidak bisa dipilih lagi di halaman masuk. Untuk jawaban anonim, nama tidak terhubung ke jawaban, jadi bebaskan namanya dari sini.</p><div class="rows">${claims || '<p class="muted small">Belum ada.</p>'}</div></div>`;
   w._d = d;
@@ -831,7 +856,8 @@ $('adminWrap').addEventListener('click', async e => {
     renderAdmin(); return;
   }
   if (btn && btn.dataset.free) { await DB.release(btn.dataset.free); toast(`Nama ${btn.dataset.free} bisa dipilih lagi.`); renderAdmin(); return; }
-  if (id === 'adBack') { history.replaceState(null, '', location.pathname); route(); }
+  if (id === 'adBack') { adminPreview = false; history.replaceState(null, '', location.pathname); route(); }
+  else if (id === 'adResults') { adminPreview = true; hasilTab = 'class'; renderHasil(); go('hasil'); }
   else if (id === 'adRef') renderAdmin();
   else if (id === 'adTog') { const ok = await DB.setPublic(!w._d.isPublic); if (!ok) toast('Perubahan tersimpan lokal saja. Database bersama belum terjangkau.'); renderAdmin(); }
   else if (id === 'adCopy') { try { await navigator.clipboard.writeText(JSON.stringify(w._d.subs, null, 2)); toast('Data disalin.'); } catch (er) { toast('Browser menolak menyalin.'); } }
